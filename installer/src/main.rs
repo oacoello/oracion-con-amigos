@@ -26,11 +26,13 @@ fn msg_box(title: &str, body: &str, flags: u32) -> i32 {
 }
 
 fn create_shortcut(target_exe: &Path, shortcut_path: &Path) {
+    let exe_escaped = target_exe.display().to_string().replace('\'', "''");
     let ps_script = format!(
-        "$s=(New-Object -COM WScript.Shell).CreateShortcut('{}');$s.TargetPath='{}';$s.WorkingDirectory='{}';$s.Description='Oración con amigos';$s.Save()",
+        "$s=(New-Object -COM WScript.Shell).CreateShortcut('{}');$s.TargetPath='{}';$s.WorkingDirectory='{}';$s.IconLocation='{},0';$s.Description='Oración con amigos';$s.Save()",
         shortcut_path.display().to_string().replace('\'', "''"),
-        target_exe.display().to_string().replace('\'', "''"),
-        target_exe.parent().unwrap_or(Path::new(".")).display().to_string().replace('\'', "''")
+        exe_escaped,
+        target_exe.parent().unwrap_or(Path::new(".")).display().to_string().replace('\'', "''"),
+        exe_escaped
     );
     let _ = Command::new("powershell")
         .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &ps_script])

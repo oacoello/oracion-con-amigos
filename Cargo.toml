@@ -1,6 +1,6 @@
 [package]
 name = "app-oracion"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Aplicación de escritorio en Rust para guiar tiempos de oración por Google Meet con interfaz Material Expressive"
 

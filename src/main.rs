@@ -5,12 +5,13 @@ use std::path::PathBuf;
 use tao::dpi::LogicalSize;
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoop};
-use tao::window::WindowBuilder;
+use tao::window::{Icon, WindowBuilder};
 use wry::WebViewBuilder;
 
 const INDEX_HTML: &str = include_str!("../static/index.html");
 const STYLES_CSS: &str = include_str!("../static/styles.css");
 const APP_JS: &str = include_str!("../static/app.js");
+const ICON_RGBA_64: &[u8] = include_bytes!("../assets/icon-64.rgba");
 const CONFIG_FILE_NAME: &str = "oracion_config.json";
 
 const DEFAULT_CONFIG_JSON: &str = r#"{
@@ -59,9 +60,25 @@ const DEFAULT_CONFIG_JSON: &str = r#"{
 
 fn config_path() -> PathBuf {
     if let Ok(appdata) = std::env::var("APPDATA") {
-        let dir = PathBuf::from(appdata).join("OracionConAmigos");
-        let _ = fs::create_dir_all(&dir);
-        return dir.join(CONFIG_FILE_NAME);
+        if !appdata.trim().is_empty() {
+            let dir = PathBuf::from(appdata).join("OracionConAmigos");
+            let _ = fs::create_dir_all(&dir);
+            return dir.join(CONFIG_FILE_NAME);
+        }
+    }
+    if let Ok(xdg_config) = std::env::var("XDG_CONFIG_HOME") {
+        if !xdg_config.trim().is_empty() {
+            let dir = PathBuf::from(xdg_config).join("OracionConAmigos");
+            let _ = fs::create_dir_all(&dir);
+            return dir.join(CONFIG_FILE_NAME);
+        }
+    }
+    if let Ok(home) = std::env::var("HOME") {
+        if !home.trim().is_empty() {
+            let dir = PathBuf::from(home).join(".config").join("OracionConAmigos");
+            let _ = fs::create_dir_all(&dir);
+            return dir.join(CONFIG_FILE_NAME);
+        }
     }
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
@@ -97,8 +114,10 @@ fn build_app_html() -> String {
 
 fn main() -> wry::Result<()> {
     let event_loop = EventLoop::new();
+    let window_icon = Icon::from_rgba(ICON_RGBA_64.to_vec(), 64, 64).ok();
     let window = WindowBuilder::new()
         .with_title("Oración con amigos")
+        .with_window_icon(window_icon)
         .with_inner_size(LogicalSize::new(1080.0, 720.0))
         .with_min_inner_size(LogicalSize::new(420.0, 520.0))
         .build(&event_loop)

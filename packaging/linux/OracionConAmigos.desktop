@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Oración con amigos
+GenericName=Guía de Oración
+Comment=Guía visual con cronómetro Material Expressive para tiempos de oración
+Exec=app-oracion
+Icon=app-oracion
+Terminal=false
+Categories=Utility;Office;
+StartupWMClass=app-oracion
+Keywords=oracion;prayer;timer;meet;
